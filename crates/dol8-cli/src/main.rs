@@ -21,88 +21,132 @@ enum Commands {
     /// Run the matching installed Python agent reporter.
     #[command(disable_help_flag = true)]
     Agent {
+        /// Pass these arguments to the Python reporter.
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<std::ffi::OsString>,
     },
+    /// Measure energy use for one or more targets.
     Run {
+        /// Run scripts, executables or test directories.
         #[arg(required = true)]
         scripts: Vec<String>,
+        /// Set the number of measured runs per target.
         #[arg(long, default_value_t = 1)]
         runs: u32,
+        /// Set the number of warmup runs per target.
         #[arg(long, default_value_t = 1)]
         warmup: u32,
+        /// Skip warmup runs.
         #[arg(long)]
         no_warmup: bool,
+        /// Write the measurement report to a JSON file.
         #[arg(long)]
         json: Option<String>,
+        /// Write per-run energy in joules to a CSV file for one target.
         #[arg(long)]
         csv: Option<String>,
+        /// Limit each run to this many seconds.
         #[arg(long, default_value_t = 600.0)]
         timeout: f64,
+        /// Estimate cost using this electricity price per kWh.
         #[arg(long)]
         price: Option<f64>,
+        /// Set the grid emissions factor in kg of CO2 per kWh.
         #[arg(long)]
         grid_factor: Option<f64>,
+        /// Compare measurements against a saved baseline file.
         #[arg(long)]
         gate_baseline: Option<String>,
+        /// Set the energy increase threshold for the gate as a percentage.
         #[arg(long, default_value_t = 5.0)]
         threshold: f64,
+        /// Fail on a refused comparison or a clear energy regression.
         #[arg(long, requires = "gate_baseline")]
         strict_gate: bool,
+        /// Check imports before measuring (enabled by default).
         #[arg(long, overrides_with = "no_check_deps")]
         check_deps: bool,
+        /// Skip the import check before measuring.
         #[arg(long)]
         no_check_deps: bool,
     },
+    /// Compare energy use between two targets.
     Compare {
+        /// Run this target first as the reference.
         first: String,
+        /// Compare this target with the first.
         second: String,
+        /// Set the number of runs per target.
         #[arg(long, default_value_t = 5)]
         runs: u32,
+        /// Limit each run to this many seconds.
         #[arg(long, default_value_t = 600.0)]
         timeout: f64,
+        /// Estimate the second target's cost using this price per kWh.
         #[arg(long)]
         price: Option<f64>,
+        /// Estimate the second target's emissions using kg of CO2 per kWh.
         #[arg(long)]
         grid_factor: Option<f64>,
+        /// Write the comparison to a JSON file.
         #[arg(long, default_value = "compare.json")]
         json: String,
     },
+    /// Compare the same Python entry point in two directories.
     CompareFolders {
+        /// Use this directory as the reference.
         old_dir: String,
+        /// Compare this directory with the reference.
         new_dir: String,
+        /// Run this Python file relative to each directory.
         #[arg(long, default_value = "main.py")]
         entry: String,
+        /// Set the number of runs per directory.
         #[arg(long, default_value_t = 10)]
         runs: u32,
+        /// Limit each run to this many seconds.
         #[arg(long, default_value_t = 60)]
         timeout: u64,
+        /// Set the energy increase threshold as a percentage.
         #[arg(long, default_value_t = 5.0)]
         threshold: f64,
+        /// Treat results below this confidence level as advisory.
         #[arg(long, default_value = "MEDIUM")]
         min_confidence: String,
+        /// Check the measurement tier against this baseline file.
         #[arg(long)]
         baseline_tier_check: Option<String>,
+        /// Write the comparison and verdict to a JSON file.
         #[arg(long)]
         json: Option<String>,
+        /// Check imports in both directories before measuring (enabled by default).
         #[arg(long, overrides_with = "no_check_deps")]
         check_deps: bool,
+        /// Skip the import check before measuring.
         #[arg(long)]
         no_check_deps: bool,
     },
+    /// Sample machine energy use once per second.
     Watch {
+        /// Estimate energy for this process ID from its CPU share on Linux.
         #[arg(long)]
         attach: Option<u32>,
+        /// Write the samples to a JSON file.
         #[arg(long, default_value = "dol8_session.json")]
         out: String,
+        /// Set the monitoring duration in seconds.
         #[arg(long, default_value_t = 60)]
         duration: u64,
     },
+    /// Report uptime, cumulative energy and estimated average power.
     BootEnergy {
+        /// Write the boot energy report to a JSON file.
         #[arg(long, default_value = "boot.json")]
         json: String,
     },
+    /// Check the measurement backend and system sensors.
     Doctor,
+    /// Manage energy baselines for regression checks.
     Gate {
         #[command(subcommand)]
         gate: GateCommands,
@@ -111,8 +155,11 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum GateCommands {
+    /// Save a baseline from a measurement report.
     Save {
+        /// Read measurements from a JSON report produced by dol8 run.
         result_json: String,
+        /// Write the baseline to a JSON file.
         #[arg(long, default_value = "baseline.json")]
         out: String,
     },
